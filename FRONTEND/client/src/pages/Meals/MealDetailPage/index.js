@@ -276,7 +276,25 @@ const MealDetailPage = () => {
   const seatsTotal = Number(meal.maxParticipants) || 0;
   const tags = Array.isArray(meal.topics) ? meal.topics.filter(Boolean) : [];
 
+  const mealPath = `/meals/${meal._id}`;
+
+  const goToRegisterForMeal = () => {
+    navigate(`/register?next=${encodeURIComponent(mealPath)}`, {
+      state: { from: location },
+    });
+  };
+
+  const goToLoginForMeal = () => {
+    navigate(`/login?next=${encodeURIComponent(mealPath)}`, {
+      state: { from: location },
+    });
+  };
+
   const handleJoin = async () => {
+    if (!isAuthenticated) {
+      goToRegisterForMeal();
+      return;
+    }
     await joinOptimistic(meal, {
       onUpdate: setMeal,
       onToast: showToast,
@@ -293,7 +311,7 @@ const MealDetailPage = () => {
 
   const handleChatClick = () => {
     if (!isAuthenticated) {
-      navigate('/login');
+      goToLoginForMeal();
       return;
     }
     const targetChatId =
@@ -569,7 +587,75 @@ const MealDetailPage = () => {
                     </>
                   )}
 
-                  {roleState === 'full' && (
+                  {!isAuthenticated && (
+                    <>
+                      {isPast ? (
+                        <>
+                          <p className={styles.guestHint}>
+                            {t('detail.guestPast', 'Questo tavolo si è già concluso.')}
+                          </p>
+                          <Button
+                            variant="primary"
+                            fullWidth
+                            onClick={() => navigate('/explore')}
+                          >
+                            {t('detail.discoverUpcoming', 'Scopri i prossimi tavoli')}
+                          </Button>
+                        </>
+                      ) : roleState === 'full' ? (
+                        <>
+                          <Button variant="primary" fullWidth disabled>
+                            {t('detail.full', 'Completo')}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            fullWidth
+                            onClick={goToRegisterForMeal}
+                            data-testid="detail-guest-register-btn"
+                          >
+                            {t('detail.guestRegisterFull', 'Registrati per scoprire altri tavoli')}
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <p className={styles.guestHint}>
+                            {t(
+                              'detail.guestHint',
+                              'Crea un account gratuito in pochi secondi per prenotare il tuo posto.'
+                            )}
+                          </p>
+                          <Button
+                            variant="primary"
+                            fullWidth
+                            onClick={goToRegisterForMeal}
+                            data-testid="detail-guest-register-btn"
+                          >
+                            {t('detail.registerToJoin', 'Registrati per partecipare')}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            fullWidth
+                            onClick={goToLoginForMeal}
+                            data-testid="detail-guest-login-btn"
+                          >
+                            {t('detail.alreadyHaveAccountLogin', 'Hai già un account? Accedi')}
+                          </Button>
+                        </>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        fullWidth
+                        onClick={() => setShowShareModal(true)}
+                        data-testid="detail-guest-share-btn"
+                      >
+                        <Share2 size={15} strokeWidth={2} aria-hidden="true" />
+                        <span>{t('detail.shareTable', 'Condividi su WhatsApp / Link')}</span>
+                      </Button>
+                    </>
+                  )}
+
+                  {isAuthenticated && roleState === 'full' && (
                     <>
                       <Button variant="primary" fullWidth disabled>
                         {t('detail.full', 'Completo')}
@@ -587,7 +673,7 @@ const MealDetailPage = () => {
                     </>
                   )}
 
-                  {roleState === 'available' && !isPast && (
+                  {isAuthenticated && roleState === 'available' && !isPast && (
                     <>
                       <Button
                         variant="primary"

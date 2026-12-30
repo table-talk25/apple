@@ -2,7 +2,7 @@
 
 const express = require('express');
 const router = express.Router();
-const { protect, authorize } = require('../middleware/auth');
+const { protect, optionalProtect, authorize } = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const { mealUpload } = require('../middleware/upload'); // ✅ NUOVO: memoryStorage per Firebase 
 
@@ -41,7 +41,7 @@ router.get('/status/stats', getMealStatusStats);
 
 // --- Rotte per un pasto specifico (/api/meals/:id) ---
 router.route('/:id')
-  .get(getMeal) // Ottiene i dettagli di un singolo pasto
+  .get(optionalProtect, getMeal) // Ottiene i dettagli di un singolo pasto (pubblico per ospiti, completo per utenti autenticati)
   .patch(protect, mealUpload.single('image'), updateMeal) // ✅ USA mealUpload con memoryStorage
   .delete(protect, deleteMeal); // CANCELLAZIONE (adesso è attivo!)
 

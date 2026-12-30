@@ -241,6 +241,14 @@
   text-align: center;
 }
 
+.guestHint {
+  margin: 0 0 4px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--tt-text-muted);
+  text-align: center;
+}
+
 .participantsBlock {
   margin-top: 20px;
   padding-top: 16px;

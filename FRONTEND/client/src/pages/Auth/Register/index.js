@@ -1,6 +1,6 @@
 // File: frontend/client/src/pages/Auth/RegisterPage.js (Versione Finale)
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Form, Button, InputGroup, FormCheck } from 'react-bootstrap';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
@@ -9,10 +9,13 @@ import { toast } from 'react-toastify';
 import Logo from '../../../components/common/Logo';
 import styles from './RegisterPage.module.css';
 import BackButton from '../../../components/common/BackButton';
+import { useRedirectAfterAuth } from '../../../hooks/useRedirectAfterAuth';
 
 const RegisterPage = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { register, isAuthenticated } = useAuth();
+    const { redirectAfterAuth, savedPath } = useRedirectAfterAuth();
     const { t } = useTranslation();
     const [formData, setFormData] = useState({ 
         name: '', 
@@ -28,12 +31,12 @@ const RegisterPage = () => {
     const [loadingHint, setLoadingHint] = useState(''); // messaggio dopo qualche secondo se il server tarda
     const [showPassword, setShowPassword] = useState(false);
 
-    // Se già autenticato, evita la pagina e vai al profilo
+    // Se già autenticato, torna al tavolo di origine o vai al profilo
     React.useEffect(() => {
         if (isAuthenticated) {
-            navigate('/impostazioni/profilo', { replace: true });
+            redirectAfterAuth('/impostazioni/profilo');
         }
-    }, [isAuthenticated, navigate]);
+    }, [isAuthenticated, redirectAfterAuth]);
 
     const validateAge = (dateOfBirth) => {
         if (!dateOfBirth) return t('auth.dateOfBirthRequired');
@@ -94,17 +97,19 @@ const RegisterPage = () => {
 
         try {
             await register({ ...formData });
-            // 🎯 ONBOARDING: dopo la registrazione l'utente atterra sul profilo per
-            // completarlo (nickname/bio/interessi). PrivateRoute con requireCompleteProfile
-            // blocca comunque mappa/create-meal/my-meals finché il profilo non è completo,
-            // quindi se non lo facciamo qui, lo costringiamo a tornarci comunque.
-            // ?firstTime=1 lascia alla ProfilePage la possibilità di mostrare una
-            // header di benvenuto invece dell'header standard di modifica.
-            toast.success(
-                'Benvenuto su table2Talk! Completa il tuo profilo per iniziare.',
-                { autoClose: 6000 }
-            );
-            navigate('/impostazioni/profilo?firstTime=1', { replace: true });
+            if (savedPath) {
+                toast.success(
+                    'Benvenuto su table2Talk! Ora puoi prenotare il tuo posto al tavolo.',
+                    { autoClose: 5000 }
+                );
+                redirectAfterAuth('/impostazioni/profilo?firstTime=1');
+            } else {
+                toast.success(
+                    'Benvenuto su table2Talk! Completa il tuo profilo per iniziare.',
+                    { autoClose: 6000 }
+                );
+                navigate('/impostazioni/profilo?firstTime=1', { replace: true });
+            }
         } catch (err) {
             // 🩹 FIX UX: il messaggio del server sta in err.response.data, NON in err.message
             // (err.message è solo "Request failed with status code 400" di axios — inutile per l'utente).
@@ -284,7 +289,13 @@ const RegisterPage = () => {
                     )}
     
                     <div className={styles.bottomLink}>
-                        {t('auth.alreadyHaveAccount')} <Link to="/login">{t('auth.login')}</Link>
+                        {t('auth.alreadyHaveAccount')}{' '}
+                        <Link
+                            to={savedPath ? `/login?next=${encodeURIComponent(savedPath)}` : '/login'}
+                            state={location.state}
+                        >
+                            {t('auth.login')}
+                        </Link>
                     </div>
                 </Form>
             </div>

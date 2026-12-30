@@ -42,6 +42,27 @@ exports.protect = asyncHandler(async (req, res, next) => {
 });
 
 /**
+ * @desc    Middleware opzionale: se presente un Bearer token valido attacca req.user, altrimenti prosegue come ospite
+ */
+exports.optionalProtect = async (req, res, next) => {
+  try {
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      const token = req.headers.authorization.split(' ')[1];
+      if (token) {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const user = await User.findById(decoded.id).select('-password');
+        if (user && user.isActive) {
+          req.user = user;
+        }
+      }
+    }
+  } catch (_) {
+    // Token assente, invalido o scaduto: continua come utente ospite senza bloccare la richiesta pubblica
+  }
+  next();
+};
+
+/**
  * @desc    Middleware per autorizzare solo specifici ruoli
  */
 exports.authorize = (...roles) => {

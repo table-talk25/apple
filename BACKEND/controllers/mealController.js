@@ -337,7 +337,11 @@ exports.getMeal = asyncHandler(async (req, res, next) => {
   }
 
   const normalizedMeal = normalizeMealLocation(meal);
-  if (normalizedMeal.chatId && typeof normalizedMeal.chatId === 'object' && normalizedMeal.chatId !== null) {
+  if (!req.user) {
+    delete normalizedMeal.chatId;
+    delete normalizedMeal.videoCallLink;
+    delete normalizedMeal.invitedUsers;
+  } else if (normalizedMeal.chatId && typeof normalizedMeal.chatId === 'object' && normalizedMeal.chatId !== null) {
     normalizedMeal.chatId = normalizedMeal.chatId._id ? normalizedMeal.chatId._id.toString() : String(normalizedMeal.chatId);
   }
   res.status(200).json({ success: true, data: normalizedMeal });

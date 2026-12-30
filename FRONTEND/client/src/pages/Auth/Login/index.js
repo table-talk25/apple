@@ -266,7 +266,12 @@ const LoginPage = () => {
                 <p className="text-muted">
                     {t('auth.noAccount', { defaultValue: 'Non hai un account?' })}
                     {' '}
-                    <Link to="/register" className="text-primary fw-bold" style={{ textDecoration: 'none' }}>
+                    <Link
+                        to={savedPath ? `/register?next=${encodeURIComponent(savedPath)}` : '/register'}
+                        state={location.state}
+                        className="text-primary fw-bold"
+                        style={{ textDecoration: 'none' }}
+                    >
                         {t('auth.register') || 'Registrati'}
                     </Link>
                 </p>

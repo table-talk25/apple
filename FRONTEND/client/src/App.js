@@ -143,7 +143,7 @@ const App = () => {
                 <Route path="meals/history" element={<PrivateRoute requireCompleteProfile={true}><MealHistoryPage /></PrivateRoute>} />
                 <Route path="meals/create" element={<PrivateRoute requireCompleteProfile={true}><CreateMealPage /></PrivateRoute>} />
                 <Route path="meals/edit/:id" element={<PrivateRoute requireCompleteProfile={true}><EditMealPage /></PrivateRoute>} />
-                <Route path="meals/:mealId" element={<PrivateRoute requireCompleteProfile={true}><MealDetailPage /></PrivateRoute>} />
+                <Route path="meals/:mealId" element={<MealDetailPage />} />
 
                 <Route path="tribe" element={<PrivateRoute requireCompleteProfile={true}><TribePage /></PrivateRoute>} />
                 <Route path="surprise" element={<PrivateRoute requireCompleteProfile={true}><SurpriseTalkPage /></PrivateRoute>} />
